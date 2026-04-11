@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import io.github.fgdxp.sounds.SoundHelper;
 import io.github.fgdxp.texture.DropAtlas;
 import io.github.fgdxp.texture.TextureElement;
 
@@ -24,9 +25,7 @@ public class Main extends ApplicationAdapter {
     private FitViewport viewport;
 
     private DropAtlas atlas;
-
-    private Sound dropSound;
-    private Music music;
+    private SoundHelper soundHelper;
 
     private Sprite bucketSprite;
     private Vector2 touchPosition;
@@ -40,8 +39,7 @@ public class Main extends ApplicationAdapter {
     @Override
     public void create() {
         atlas = new DropAtlas();
-        dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3"));
-        music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3"));
+        soundHelper = new SoundHelper();
 
         bucketSprite = atlas.createSprite(TextureElement.BUCKET);
         bucketSprite.setSize(1,1);
@@ -55,9 +53,7 @@ public class Main extends ApplicationAdapter {
         spriteBatch = new SpriteBatch();
         viewport = new FitViewport(8, 5);
 
-        music.setLooping(true);
-        music.setVolume(.5f);
-        music.play();
+        soundHelper.startGameMusic();
     }
 
     @Override
@@ -122,7 +118,7 @@ public class Main extends ApplicationAdapter {
             if (dropSprite.getY() < -dropHeight) dropSprites.removeIndex(i);
             else if (bucketRectangle.overlaps(dropRectangle)) { // Check if the bucket overlaps the drop
                 dropSprites.removeIndex(i); // Remove the drop
-                dropSound.play(); // Play the sound
+                soundHelper.playDropSound(); // Play the sound
             }
         }
 
