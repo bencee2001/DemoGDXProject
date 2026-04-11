@@ -15,15 +15,16 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import io.github.fgdxp.texture.DropAtlas;
+import io.github.fgdxp.texture.TextureElement;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
     private SpriteBatch spriteBatch;
     private FitViewport viewport;
 
-    private Texture backgroundTexture;
-    private Texture bucketTexture;
-    private Texture dropTexture;
+    private DropAtlas atlas;
+
     private Sound dropSound;
     private Music music;
 
@@ -38,15 +39,13 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void create() {
-        backgroundTexture = new Texture("background.png");
-        bucketTexture = new Texture("bucket.png");
-        dropTexture = new Texture("drop.png");
-
+        atlas = new DropAtlas();
         dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3"));
         music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3"));
 
-        bucketSprite = new Sprite(bucketTexture);
+        bucketSprite = atlas.createSprite(TextureElement.BUCKET);
         bucketSprite.setSize(1,1);
+
         touchPosition = new Vector2();
         dropSprites = new Array<>();
         bucketRectangle = new Rectangle();
@@ -145,7 +144,8 @@ public class Main extends ApplicationAdapter {
         float worldWidth = viewport.getWorldWidth();
         float worldHeight = viewport.getWorldHeight();
 
-        spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight);
+        var backgroundRegion = atlas.getRegion(TextureElement.BACKGROUND);
+        spriteBatch.draw(backgroundRegion, 0, 0, worldWidth, worldHeight);
         bucketSprite.draw(spriteBatch);
 
         for (Sprite dropSprite : dropSprites) {
@@ -163,7 +163,7 @@ public class Main extends ApplicationAdapter {
         float worldHeight = viewport.getWorldHeight();
 
         // create the drop sprite
-        Sprite dropSprite = new Sprite(dropTexture);
+        Sprite dropSprite = atlas.createSprite(TextureElement.DROP);
         dropSprite.setSize(dropWidth, dropHeight);
         dropSprite.setX(MathUtils.random(0f, worldWidth - dropWidth));
         dropSprite.setY(worldHeight);
