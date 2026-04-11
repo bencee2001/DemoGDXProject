@@ -84,6 +84,24 @@ jar {
   }
 }
 
+project.ext.texturePacker = ["${project.rootDir}/assets/raw-images", "${project.rootDir}/assets/output/", "drop"]
+
+// Import the texture packer
+import com.badlogic.gdx.tools.texturepacker.TexturePacker
+
+
+tasks.register("texturePacker") {
+  group("build")
+  doLast {
+    if (project.ext.has('texturePacker')) {
+      logger.info "Calling TexturePacker: " + texturePacker
+      TexturePacker.process(texturePacker[0], texturePacker[1], texturePacker[2])
+    }
+  }
+}
+
+
+
 // Builds a JAR that only includes the files needed to run on macOS, not Windows or Linux.
 // The file size for a Mac-only JAR is about 7MB smaller than a cross-platform JAR.
 tasks.register("jarMac") {
